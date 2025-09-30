@@ -17,7 +17,7 @@ export default function WalletDashboard({
 
   if (wallets.length === 0) {
     return (
-      <div className="h-full overflow-hidden bg-gray-900/80 border border-indigo-500/30 p-12 backdrop-blur-sm border-glow-purple text-center">
+      <div className="h-full overflow-hidden bg-gray-900/80  backdrop-blur-sm text-center">
         <div className="text-6xl mb-4">📊</div>
         <h3 className="text-xl font-bold text-purple-400 mb-2">No Wallets Tracked Yet</h3>
         <p className="text-gray-400">

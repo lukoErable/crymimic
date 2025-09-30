@@ -77,6 +77,8 @@ export default function LayoutManager() {
   const [isScanning, setIsScanning] = useState(false);
   const [rpcUrl] = useState('https://api.devnet.solana.com');
   const [isDraggingAnyPanel, setIsDraggingAnyPanel] = useState(false);
+  const [activePanel, setActivePanel] = useState<string | null>(null);
+  const [panelZIndex, setPanelZIndex] = useState<Record<string, number>>({});
 
   // Charger la configuration depuis localStorage
   useEffect(() => {
@@ -198,9 +200,25 @@ export default function LayoutManager() {
 
 
 
+  // Gérer le focus d'un panel
+  const handlePanelFocus = (panelId: string) => {
+    setActivePanel(panelId);
+    
+    // Calculer le nouveau z-index (plus élevé que tous les autres)
+    const maxZIndex = Math.max(...Object.values(panelZIndex), 10);
+    const newZIndex = maxZIndex + 1;
+    
+    setPanelZIndex(prev => ({
+      ...prev,
+      [panelId]: newZIndex
+    }));
+  };
+
   // Gérer le début du déplacement d'un panel
   const handlePanelDragStart = (panelId: string) => {
     setIsDraggingAnyPanel(true);
+    // Mettre le panel en focus quand on commence à le déplacer
+    handlePanelFocus(panelId);
   };
 
   // Gérer la fin du déplacement d'un panel
@@ -223,6 +241,16 @@ export default function LayoutManager() {
     );
     
     // Sauvegarde automatique après changement de visibilité
+    savePanels(updatedPanels);
+  };
+
+  // Basculer l'état collapsed d'un panel
+  const togglePanelCollapsed = (panelId: string) => {
+    const updatedPanels = panels.map(panel =>
+      panel.id === panelId ? { ...panel, isCollapsed: !panel.isCollapsed } : panel
+    );
+    
+    // Sauvegarde automatique après changement d'état collapsed
     savePanels(updatedPanels);
   };
 
@@ -333,6 +361,9 @@ export default function LayoutManager() {
           currentSize={panel.size}
           isFreeMode={panel.isFreeMode || false}
           isVisible={panel.isVisible}
+          isCollapsed={panel.isCollapsed}
+          zIndex={panelZIndex[panel.id] || 10}
+          isActive={activePanel === panel.id}
           autoSize={panel.id !== 'wallet-dashboard'} // Auto-size pour tous sauf dashboard
           minHeight={200}
           maxHeight={600}
@@ -344,6 +375,13 @@ export default function LayoutManager() {
             );
             savePanels(updatedPanels);
           }}
+          onCollapsedChange={(isCollapsed) => {
+            const updatedPanels = panels.map(p =>
+              p.id === panel.id ? { ...p, isCollapsed } : p
+            );
+            savePanels(updatedPanels);
+          }}
+          onFocus={() => handlePanelFocus(panel.id)}
           onDragStart={() => handlePanelDragStart(panel.id)}
           onDragEnd={() => handlePanelDragEnd(panel.id)}
           onToggleFreeMode={() => togglePanelFreeMode(panel.id)}

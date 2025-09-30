@@ -74,7 +74,7 @@ export default function DiscoveryPanel({ onNewWallet, rpcUrl }: DiscoveryPanelPr
   };
 
   return (
-    <div className="h-full overflow-hidden bg-gray-900/80 border border-green-500/30 rounded-lg p-6 backdrop-blur-sm border-glow-green">
+    <div className="h-full overflow-hidden bg-gray-900/80 backdrop-blur-sm">
    
 
       {/* Status */}

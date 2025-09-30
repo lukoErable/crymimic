@@ -19,9 +19,11 @@ interface DraggablePanelProps {
   minHeight?: number;
   maxHeight?: number;
   isVisible?: boolean;
+  isCollapsed?: boolean;
   onPositionChange?: (position: { x: number; y: number }) => void;
   onSizeChange?: (size: { width: number; height: number }) => void;
   onVisibilityChange?: (isVisible: boolean) => void;
+  onCollapsedChange?: (isCollapsed: boolean) => void;
   onFocus?: () => void;
   onDragStart?: () => void;
   onDragEnd?: () => void;
@@ -45,9 +47,11 @@ export default function DraggablePanel({
   minHeight = 200,
   maxHeight = 800,
   isVisible = true,
+  isCollapsed = false,
   onPositionChange,
   onSizeChange,
   onVisibilityChange,
+  onCollapsedChange,
   onFocus,
   onDragStart,
   onDragEnd,
@@ -55,7 +59,7 @@ export default function DraggablePanel({
 }: DraggablePanelProps) {
   const [position, setPosition] = useState(defaultPosition);
   const [size, setSize] = useState(defaultSize);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [localIsCollapsed, setLocalIsCollapsed] = useState(isCollapsed);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [isSnapping, setIsSnapping] = useState(false);
@@ -90,6 +94,11 @@ export default function DraggablePanel({
     }
   }, [isVisible]);
 
+  // Synchroniser l'état collapsed avec la prop externe
+  useEffect(() => {
+    setLocalIsCollapsed(isCollapsed);
+  }, [isCollapsed]);
+
   // Auto-sizing logic avec ref pour éviter les boucles
   const onSizeChangeRef = useRef(onSizeChange);
   onSizeChangeRef.current = onSizeChange;
@@ -98,7 +107,7 @@ export default function DraggablePanel({
   onPositionChangeRef.current = onPositionChange;
 
   useLayoutEffect(() => {
-    if (!autoSize || !contentRef.current || isCollapsed) return;
+    if (!autoSize || !contentRef.current || localIsCollapsed) return;
 
     let isCalculating = false;
 
@@ -107,9 +116,11 @@ export default function DraggablePanel({
       
       isCalculating = true;
       
-      const contentHeight = contentRef.current.scrollHeight;
+      // Calculer la hauteur du contenu en prenant en compte le scroll
+      const contentElement = contentRef.current.querySelector('div');
+      const contentHeight = contentElement ? contentElement.scrollHeight : contentRef.current.scrollHeight;
       const headerHeight = 60; // Header height
-      const padding = 16; // Panel padding
+      const padding = 32; // Panel padding (16px * 2)
       const newHeight = Math.max(minHeight, Math.min(maxHeight, contentHeight + headerHeight + padding));
       
       setSize(prevSize => {
@@ -138,7 +149,7 @@ export default function DraggablePanel({
       resizeObserver.disconnect();
       clearTimeout(timeoutId);
     };
-  }, [autoSize, isCollapsed, minHeight, maxHeight]);
+  }, [autoSize, localIsCollapsed, minHeight, maxHeight]);
 
   // Fonction de snap-to-grid pour un alignement fluide
   const snapToGrid = useCallback((pos: { x: number; y: number }, gridSize: number = 20) => {
@@ -166,7 +177,9 @@ export default function DraggablePanel({
   // Gestion du double-clic sur le header
   const handleHeaderDoubleClick = () => {
     if (isCollapsible) {
-      setIsCollapsed(!isCollapsed);
+      const newCollapsedState = !localIsCollapsed;
+      setLocalIsCollapsed(newCollapsedState);
+      onCollapsedChange?.(newCollapsedState);
     }
   };
 
@@ -183,7 +196,7 @@ export default function DraggablePanel({
         const margin = 20;
         const navbarHeight = 80;
         const maxX = window.innerWidth - size.width - margin;
-        const maxY = window.innerHeight - (isCollapsed ? 60 : size.height) - margin;
+        const maxY = window.innerHeight - (localIsCollapsed ? 60 : size.height) - margin;
         
         const constrainedPosition = {
           x: Math.max(margin, Math.min(rawPosition.x, maxX)),
@@ -239,7 +252,7 @@ export default function DraggablePanel({
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, dragStart, size, isCollapsed, snapToGrid]);
+  }, [isDragging, dragStart, size, localIsCollapsed, snapToGrid]);
 
   // Ne pas rendre le panel s'il est fermé
   if (isClosed) {
@@ -260,7 +273,7 @@ export default function DraggablePanel({
         left: position.x,
         top: position.y,
         width: size.width,
-        height: isCollapsed ? 60 : size.height,
+        height: localIsCollapsed ? 60 : size.height,
         zIndex: zIndex,
         transition: isDragging ? 'none' : isSnapping ? 'all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)' : 'all 0.3s ease',
         transform: isDragging ? 'scale(1.02) translateY(-2px)' : 'scale(1) translateY(0)',
@@ -271,7 +284,7 @@ export default function DraggablePanel({
       <div
         ref={headerRef}
         className={`flex items-center justify-between p-4 cursor-move select-none ${
-          !isCollapsed ? 'border-b border-cyan-500/20' : ''
+          !localIsCollapsed ? 'border-b border-cyan-500/20' : ''
         }${
           isActive 
             ? 'bg-cyan-500/5' 
@@ -302,11 +315,15 @@ export default function DraggablePanel({
           </button>
           {isCollapsible && (
             <button
-              onClick={() => setIsCollapsed(!isCollapsed)}
+              onClick={() => {
+                const newCollapsedState = !localIsCollapsed;
+                setLocalIsCollapsed(newCollapsedState);
+                onCollapsedChange?.(newCollapsedState);
+              }}
               className="text-gray-400 hover:text-cyan-400 transition-colors p-1"
-              title={isCollapsed ? 'Expand' : 'Collapse'}
+              title={localIsCollapsed ? 'Expand' : 'Collapse'}
             >
-              {isCollapsed ? '▼' : '▲'}
+              {localIsCollapsed ? '▼' : '▲'}
             </button>
           )}
           <button
@@ -323,13 +340,19 @@ export default function DraggablePanel({
       </div>
 
       {/* Content */}
-      {!isCollapsed && (
+      {!localIsCollapsed && (
         <div 
           ref={contentRef}
-          className={autoSize ? "overflow-hidden" : "h-full overflow-hidden"} 
-          style={autoSize ? {} : { height: size.height - 60 }}
+          className="overflow-y-auto overflow-x-hidden"
+          style={{ 
+            height: size.height - 60,
+            minHeight: 200,
+            maxHeight: size.height - 60
+          }}
         >
-          {children}
+          <div className="p-4">
+            {children}
+          </div>
         </div>
       )}
     </div>

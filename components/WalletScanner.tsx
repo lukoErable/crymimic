@@ -91,7 +91,7 @@ export default function WalletScanner({
   };
 
   return (
-    <div className="h-full overflow-hidden bg-gray-900/80 p-6 backdrop-blur-sm border-glow-cyan">
+    <div className="h-full overflow-hidden bg-gray-900/80 backdrop-blur-sm ">
      
 
       <div className="space-y-4">

@@ -51,12 +51,12 @@ export default function ConfigPanel({ config, onConfigChange }: ConfigPanelProps
   ];
 
   return (
-    <div className="h-full overflow-hidden bg-gray-900/80 border border-pink-500/30 rounded-lg backdrop-blur-sm border-glow-pink">
+    <div className="h-full overflow-hidden bg-gray-900/80 backdrop-blur-sm ">
   
 
       {/* Expanded Content */}
       {isExpanded && (
-        <div className="border-t border-pink-500/20 p-4 space-y-4">
+        <div className="">
           {/* Minimum Volume */}
           <div>
             <label className="block text-sm font-medium text-gray-400 mb-2">
