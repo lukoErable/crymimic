@@ -59,16 +59,17 @@ export default function DraggablePanel({
   const panelRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const isUpdatingFromExternal = useRef(false);
 
   // Synchroniser avec les props externes
   useEffect(() => {
-    if (currentPosition) {
+    if (currentPosition && !isUpdatingFromExternal.current) {
       setPosition(currentPosition);
     }
   }, [currentPosition]);
 
   useEffect(() => {
-    if (currentSize) {
+    if (currentSize && !isUpdatingFromExternal.current) {
       setSize(currentSize);
     }
   }, [currentSize]);
@@ -182,9 +183,21 @@ export default function DraggablePanel({
               Math.abs(prevPosition.y - snappedPosition.y) < 1) {
             return prevPosition;
           }
+          
+          // Marquer qu'on met à jour depuis le drag pour éviter la boucle
+          isUpdatingFromExternal.current = true;
+          
+          // Délayer l'appel onPositionChange pour éviter les boucles infinies
+          setTimeout(() => {
+            onPositionChangeRef.current?.(snappedPosition);
+            // Réinitialiser le flag après un court délai
+            setTimeout(() => {
+              isUpdatingFromExternal.current = false;
+            }, 50);
+          }, 0);
+          
           return snappedPosition;
         });
-        onPositionChangeRef.current?.(snappedPosition);
       }
     };
 
