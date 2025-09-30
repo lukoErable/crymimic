@@ -1,26 +1,305 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap');
+
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-background: #0f172a;
+  --color-foreground: #f1f5f9;
+  --color-cyan-400: #22d3ee;
+  --color-purple-400: #a78bfa;
+  --color-pink-400: #f472b6;
+  --color-green-400: #4ade80;
+  --color-yellow-400: #facc15;
+  --color-orange-400: #fb923c;
+  --color-red-400: #f87171;
+  --color-blue-400: #60a5fa;
+  --color-gray-900: #111827;
+  --color-gray-800: #1f2937;
+  --color-gray-700: #374151;
+  --color-gray-600: #4b5563;
+  --color-gray-500: #6b7280;
+  --color-gray-400: #9ca3af;
+  --color-gray-300: #d1d5db;
+  --color-gray-200: #e5e7eb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-50: #f9fafb;
+  --color-gray-950: #030712;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--color-gray-700);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-gray-950);
+  color: var(--color-gray-100);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Subtle color effects */
+.neon-cyan {
+  color: var(--color-cyan-400);
+}
+
+.neon-purple {
+  color: var(--color-purple-400);
+}
+
+.neon-pink {
+  color: var(--color-pink-400);
+}
+
+.neon-green {
+  color: var(--color-green-400);
+}
+
+/* Cyberpunk glow effects */
+.cyber-glow {
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.3), 
+              0 0 60px rgba(167, 139, 250, 0.2),
+              inset 0 0 20px rgba(34, 211, 238, 0.1);
+}
+
+.cyber-glow-strong {
+  box-shadow: 0 0 40px rgba(34, 211, 238, 0.6), 
+              0 0 80px rgba(167, 139, 250, 0.4),
+              inset 0 0 30px rgba(34, 211, 238, 0.2);
+}
+
+/* Subtle border glow effects */
+.border-glow-cyan {
+  box-shadow: 0 0 5px rgba(34, 211, 238, 0.2);
+}
+
+.border-glow-purple {
+  box-shadow: 0 0 5px rgba(167, 139, 250, 0.2);
+}
+
+.border-glow-pink {
+  box-shadow: 0 0 5px rgba(244, 114, 182, 0.2);
+}
+
+.border-glow-green {
+  box-shadow: 0 0 5px rgba(74, 222, 128, 0.2);
+}
+
+/* Animated backgrounds */
+.cyber-mesh {
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(34, 211, 238, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(167, 139, 250, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 80%, rgba(244, 114, 182, 0.1) 0%, transparent 50%);
+  background-size: 100% 100%;
+}
+
+/* Cyber grid pattern */
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(34, 211, 238, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Gradient background */
+.gradient-bg {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.1) 0%, rgba(167, 139, 250, 0.1) 50%, rgba(244, 114, 182, 0.1) 100%);
+  background-size: 200% 200%;
+  animation: gradient 15s ease infinite;
+}
+
+/* Glitch effect */
+.glitch {
+  animation: glitch 0.3s infinite;
+}
+
+/* Floating animation */
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Subtle pulse glow for live data */
+.pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/* Cyberpunk button effects */
+.cyber-button {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(45deg, transparent 30%, rgba(34, 211, 238, 0.1) 50%, transparent 70%);
+  background-size: 200% 100%;
+  transition: all 0.3s ease;
+}
+
+.cyber-button:hover {
+  background-position: 100% 0;
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+}
+
+.cyber-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transition: left 0.5s;
+}
+
+.cyber-button:hover::before {
+  left: 100%;
+}
+
+/* Keyframes */
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes glitch {
+  0%, 100% {
+    transform: translate(0);
+  }
+  20% {
+    transform: translate(-2px, 2px);
+  }
+  40% {
+    transform: translate(-2px, -2px);
+  }
+  60% {
+    transform: translate(2px, 2px);
+  }
+  80% {
+    transform: translate(2px, -2px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(17, 24, 39, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.6), rgba(168, 85, 247, 0.6));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.8), rgba(168, 85, 247, 0.8));
+}
+
+/* Panel-specific animations and effects */
+.panel-drag-transition {
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), 
+              box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.panel-snap-transition {
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.panel-hover-glow {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.panel-hover-glow:hover {
+  box-shadow: 0 0 25px rgba(34, 211, 238, 0.4), 
+              0 0 50px rgba(167, 139, 250, 0.2);
+  transform: translateY(-2px);
+}
+
+.panel-active-glow {
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.6), 
+              0 0 60px rgba(167, 139, 250, 0.3),
+              inset 0 0 20px rgba(34, 211, 238, 0.1);
+  animation: panel-pulse 2s ease-in-out infinite;
+}
+
+@keyframes panel-pulse {
+  0%, 100% {
+    box-shadow: 0 0 30px rgba(34, 211, 238, 0.6), 
+                0 0 60px rgba(167, 139, 250, 0.3),
+                inset 0 0 20px rgba(34, 211, 238, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(34, 211, 238, 0.8), 
+                0 0 80px rgba(167, 139, 250, 0.4),
+                inset 0 0 30px rgba(34, 211, 238, 0.15);
+  }
+}
+
+/* Smooth panel entrance animation */
+.panel-enter {
+  animation: panel-enter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes panel-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Grid snap indicator */
+.grid-snap-indicator {
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.3) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.grid-snap-indicator.active {
+  opacity: 1;
+}
+
+/* Panel collision feedback */
+.panel-collision-warning {
+  animation: collision-shake 0.3s ease-in-out;
+}
+
+@keyframes collision-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
 }
