@@ -323,29 +323,34 @@ export default function LayoutManager() {
 
       {/* Draggable Panels */}
       {panels.map(panel => (
-        panel.isVisible && (
-          <DraggablePanel
-            key={panel.id}
-            title={panel.title}
-            icon={panel.icon}
-            defaultPosition={panel.position}
-            defaultSize={panel.size}
-            currentPosition={panel.position}
-            currentSize={panel.size}
-            isFreeMode={panel.isFreeMode || false}
-            autoSize={panel.id !== 'wallet-dashboard'} // Auto-size pour tous sauf dashboard
-            minHeight={200}
-            maxHeight={600}
-            onPositionChange={(pos) => updatePanelPosition(panel.id, pos)}
-            onSizeChange={(size) => updatePanelSize(panel.id, size)}
-            onDragStart={() => handlePanelDragStart(panel.id)}
-            onDragEnd={() => handlePanelDragEnd(panel.id)}
-            onToggleFreeMode={() => togglePanelFreeMode(panel.id)}
-            className="border-glow-cyan"
-          >
-            {renderComponent(panel.component)}
-          </DraggablePanel>
-        )
+        <DraggablePanel
+          key={panel.id}
+          title={panel.title}
+          icon={panel.icon}
+          defaultPosition={panel.position}
+          defaultSize={panel.size}
+          currentPosition={panel.position}
+          currentSize={panel.size}
+          isFreeMode={panel.isFreeMode || false}
+          isVisible={panel.isVisible}
+          autoSize={panel.id !== 'wallet-dashboard'} // Auto-size pour tous sauf dashboard
+          minHeight={200}
+          maxHeight={600}
+          onPositionChange={(pos) => updatePanelPosition(panel.id, pos)}
+          onSizeChange={(size) => updatePanelSize(panel.id, size)}
+          onVisibilityChange={(isVisible) => {
+            const updatedPanels = panels.map(p =>
+              p.id === panel.id ? { ...p, isVisible } : p
+            );
+            savePanels(updatedPanels);
+          }}
+          onDragStart={() => handlePanelDragStart(panel.id)}
+          onDragEnd={() => handlePanelDragEnd(panel.id)}
+          onToggleFreeMode={() => togglePanelFreeMode(panel.id)}
+          className="border-glow-cyan"
+        >
+          {renderComponent(panel.component)}
+        </DraggablePanel>
       ))}
 
       {/* Panel Control Menu - Bottom Right */}

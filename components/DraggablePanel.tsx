@@ -18,8 +18,10 @@ interface DraggablePanelProps {
   autoSize?: boolean;
   minHeight?: number;
   maxHeight?: number;
+  isVisible?: boolean;
   onPositionChange?: (position: { x: number; y: number }) => void;
   onSizeChange?: (size: { width: number; height: number }) => void;
+  onVisibilityChange?: (isVisible: boolean) => void;
   onFocus?: () => void;
   onDragStart?: () => void;
   onDragEnd?: () => void;
@@ -42,8 +44,10 @@ export default function DraggablePanel({
   autoSize = false,
   minHeight = 200,
   maxHeight = 800,
+  isVisible = true,
   onPositionChange,
   onSizeChange,
+  onVisibilityChange,
   onFocus,
   onDragStart,
   onDragEnd,
@@ -55,11 +59,14 @@ export default function DraggablePanel({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [isSnapping, setIsSnapping] = useState(false);
+  const [isClosed, setIsClosed] = useState(false);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const isUpdatingFromExternal = useRef(false);
+  const onVisibilityChangeRef = useRef(onVisibilityChange);
+  onVisibilityChangeRef.current = onVisibilityChange;
 
   // Synchroniser avec les props externes
   useEffect(() => {
@@ -73,6 +80,15 @@ export default function DraggablePanel({
       setSize(currentSize);
     }
   }, [currentSize]);
+
+  // Synchroniser l'état de fermeture avec la prop isVisible
+  useEffect(() => {
+    if (isVisible === false) {
+      setIsClosed(true);
+    } else if (isVisible === true) {
+      setIsClosed(false);
+    }
+  }, [isVisible]);
 
   // Auto-sizing logic avec ref pour éviter les boucles
   const onSizeChangeRef = useRef(onSizeChange);
@@ -225,6 +241,11 @@ export default function DraggablePanel({
     };
   }, [isDragging, dragStart, size, isCollapsed, snapToGrid]);
 
+  // Ne pas rendre le panel s'il est fermé
+  if (isClosed) {
+    return null;
+  }
+
   return (
     <div
       ref={panelRef}
@@ -290,9 +311,8 @@ export default function DraggablePanel({
           )}
           <button
             onClick={() => {
-              if (panelRef.current) {
-                panelRef.current.style.display = 'none';
-              }
+              setIsClosed(true);
+              onVisibilityChangeRef.current?.(false);
             }}
             className="text-gray-400 hover:text-red-400 transition-colors p-1"
             title="Close"
